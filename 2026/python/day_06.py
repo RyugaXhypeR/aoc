@@ -18,7 +18,7 @@ TEST_INPUT = """\
 8-3
 """
 
-is_final = False
+is_final = True
 
 
 def parse_input(aoc_raw_input: str) -> AocInputT:
@@ -50,9 +50,13 @@ def find_grid(graph: AocInputT) -> tuple[int, dict[int, complex]]:
         coords[tag] = coord
         depth.setdefault(tag, i // 4)
 
+        proposed = coord + directions[i % 4]
+        def clashes(u: int) -> int:
+            return sum(abs(coords[v] - proposed) != 1 for v in graph[u] if v in coords)
+
         neighbors = sorted(
             (u for u in graph[tag] if u not in seen),
-            key=lambda u: (len(graph[u]), depth.get(u, math.inf)),
+            key=lambda u: (clashes(u), len(graph[u]), depth.get(u, math.inf)),
         )
 
         # only happens in middle node
@@ -60,11 +64,12 @@ def find_grid(graph: AocInputT) -> tuple[int, dict[int, complex]]:
             continue
 
         x, *y = neighbors
-        if not y:
+        if not y:  # turn
             i += 1
+            proposed = coord + directions[i % 4]
         else:
             depth[x], depth[y[0]] = i // 4, i // 4 + 1
-        stack.append((x, coord + directions[i % 4]))
+        stack.append((x, proposed))
 
     return tag, coords
 
@@ -86,6 +91,7 @@ def part1(aoc_input: AocInputT) -> int:
 
 def part2(aoc_input: AocInputT) -> str:
     _, coords = find_grid(aoc_input)
+    print(coords)
     if is_final:
         z = transform(coords, {1: 47+30j, 2: 29+59j, 3: 56+35j}, coords[2026])
     else:
