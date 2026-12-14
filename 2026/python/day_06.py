@@ -51,6 +51,7 @@ def find_grid(graph: AocInputT) -> tuple[int, dict[int, complex]]:
         depth.setdefault(tag, i // 4)
 
         proposed = coord + directions[i % 4]
+
         def clashes(u: int) -> int:
             return sum(abs(coords[v] - proposed) != 1 for v in graph[u] if v in coords)
 
@@ -74,7 +75,9 @@ def find_grid(graph: AocInputT) -> tuple[int, dict[int, complex]]:
     return tag, coords
 
 
-def transform(coords: dict[int, complex], triplet: dict[int, complex], z: complex) -> complex:
+def transform(
+    coords: dict[int, complex], triplet: dict[int, complex], z: complex
+) -> complex:
     target_coords = np.array(list(triplet.values()))
     original_coords = np.array([coords[k] for k in triplet])
 
@@ -91,12 +94,12 @@ def part1(aoc_input: AocInputT) -> int:
 
 def part2(aoc_input: AocInputT) -> str:
     _, coords = find_grid(aoc_input)
-    print(coords)
+
     if is_final:
-        z = transform(coords, {1: 47+30j, 2: 29+59j, 3: 56+35j}, coords[2026])
+        z = transform(coords, {1: 47 + 30j, 2: 29 + 59j, 3: 56 + 35j}, coords[2026])
     else:
-        z = transform(coords, {1: 11+20j, 2: 10+22j, 3: 12+20j}, coords[7])
-    return f'{round(z.real)},{round(z.imag)}'
+        z = transform(coords, {1: 11 + 20j, 2: 10 + 22j, 3: 12 + 20j}, coords[7])
+    return f"{round(z.real)},{round(z.imag)}"
 
 
 def main() -> None:
